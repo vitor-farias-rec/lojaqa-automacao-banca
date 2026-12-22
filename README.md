@@ -109,7 +109,7 @@ lojaqa-automacao-banca/
 
 ### Passo 1 — Instalar dependências e navegador do Playwright
 
-Dentro da pasta `lojaqa-automacao-banca/`:
+Na raiz do projeto, onde ficam `package.json` e `package-lock.json`, execute os comandos abaixo.
 
 ```bash
 npm install
@@ -117,6 +117,8 @@ npx playwright install --with-deps chromium
 ```
 
 ### Passo 2 — Comandos de execução
+
+Para gerar as evidências da suíte completa, execute `npm test`. O Playwright mostra os resultados no terminal, grava os relatórios HTML e JSON e salva os traces. Os testes que abrem o navegador também geram capturas de tela e vídeos, inclusive quando passam. A seção 9 explica como consultar e compartilhar esses arquivos.
 
 ```bash
 # Executar TODA a suíte (headless)
@@ -222,13 +224,15 @@ Pontos importantes:
 | **CT-EXT-E2E-02** | `diariodepernambuco.spec.ts` | **Busca no Diario de Pernambuco**: localizar uma matéria específica pela pesquisa do portal | E2E Externo | Busca pelo termo `Shakira` na home abre `/capa_busca.html?q=Shakira` com `h1` "Busca no portal" e resultados renderizados; o resultado da matéria `11729214` aparece com a manchete esperada e, ao ser aberto em nova aba (`target="_blank"`), a página exibe exatamente `Publicado: 16/11/2026 às 06:29` (confirmado pela meta `article:published_time`) e a assinatura `Estadão Conteúdo` (confirmada por `meta[name=author]`) | ✅ |
 | **CT-EXT-API-01** | `dummyjson.spec.ts` | Cadastrar produto simulado em `POST /products/add` na **DummyJSON** | API Externa | `201 Created`, header `application/json` e payload contendo `id` numérico e dados enviados | ✅ |
 
-**Resultado da execução completa:** `7 passed, 1 skipped (fixme)` em ~35s.
+**Execução completa de 22/12/2026** — 7 testes passaram, nenhum falhou e 1 foi ignorado. A suíte levou aproximadamente 68 segundos no Chromium em modo headless. O cenário `CT-E2E-CL-03` permanece marcado com `test.fixme` devido ao BUG-01, descrito na seção 7.
 
 ---
 
 ## 6. Evidências Reais de Execução (Prints & Console)
 
-Todas as imagens abaixo foram capturadas da aplicação real em produção durante a execução da suíte.
+As capturas e o PDF das seções 6.1 a 6.6 são exemplos de execuções anteriores, mantidos em `docs/evidencias/`. Os trechos de console das seções 6.7 a 6.9 vêm da execução completa de 22/12/2026.
+
+A base de pedidos é compartilhada e muda com o uso. Uma execução anterior registrou 203 pedidos. Na rodada de referência, a API e a interface exibiram **388 pedidos** cada. O teste compara as duas fontes na mesma execução, sem fixar uma quantidade esperada.
 
 ### 6.1 Listagem de pedidos do cliente autenticado (`CT-E2E-CL-01`)
 ![Listagem de Pedidos do Cliente](docs/evidencias/01-painel-cliente-meus-pedidos.png)
@@ -255,13 +259,11 @@ Todas as imagens abaixo foram capturadas da aplicação real em produção duran
   • Status Code : 200 (OK)
   • Header      : content-type = application/json; charset=utf-8
   • Perfil JWT  : user@system.com (role: user)
-  • customerId  : 6abe519f384f04df16c614fa (claim "id" do token)
 
 [CT-API-CL-01 | GET /orders/me com Bearer Token]
   • Status Code : 200 (Esperado: 200 OK)
   • Header      : content-type = application/json; charset=utf-8
-  • Pedidos     : 203
-  • Amostra     : {"_id":"6afac268c26b225ee582fe71","customerId":"6abe519f384f04df16c614fa","total":169.9,"status":"pending"}
+  • Pedidos     : 388
 
 [CT-API-CL-02 | CENÁRIO NEGATIVO 403 - GET /orders/me SEM TOKEN]
   • Status Code : 403 (Esperado: 403 Forbidden)
@@ -279,20 +281,16 @@ Todas as imagens abaixo foram capturadas da aplicação real em produção duran
 ```text
 [CT-E2E-CL-01 | LISTAGEM DE PEDIDOS]
   • Cliente autenticado : user@system.com (role: USER)
-  • Pedidos na API      : 203
-  • Pedidos na UI       : 203
-  • 6afac268c26b225ee582fe71 → status PENDING · total R$ 169,90 · 1 item(ns)
-  • 6afac1e8c26b225ee582fe6f → status PENDING · total R$ 899,90 · 1 item(ns)
-  • 6afaae80a12183da997d9711 → status PENDING · total R$ 899,90 · 1 item(ns)
+  • Pedidos na API      : 388
+  • Pedidos na UI       : 388
 
-[CT-E2E-CL-02 | TIMELINE DE RASTREIO] Pedido 6afac268c26b225ee582fe71
+[CT-E2E-CL-02 | TIMELINE DE RASTREIO]
   • Status API/UI       : PENDING
   • Etapa ativa         : 3. Em Preparação
   • Timeline            : 1. Pedido Criado [concluído] → 2. Pagamento Aprovado [concluído] → 3. Em Preparação [pendente/ativo] → 4. A Caminho [pendente] → 5. Entregue [pendente]
 
 [CT-E2E-CL-04 | IMPRESSÃO DE COMPROVANTE]
-  • Pedido impresso     : 6afac268c26b225ee582fe71
-  • Total no comprovante: R$ 169,90
+  • Total no comprovante: R$ 289,90
   • window.print()      : 1 disparo capturado (stub instrumentado)
   • Modal após impressão: permanece aberto com a timeline ativa
 ```
@@ -306,10 +304,12 @@ Todas as imagens abaixo foram capturadas da aplicação real em produção duran
   • Resultados        : 10
   • Resultado alvo    : Prefeito de capital do Nordeste anuncia show de Shakira em janeiro ...
   • Publicação (UI)   : Publicado: 16/11/2026 às 06:29
-  • Publicação (meta) : 2026-11-16 | 2026-11-16 06:29:00
+  • Publicação (meta) : 2026-11-25 | 2026-11-16 06:29:00
   • Autoria (UI)      : Estadão Conteúdo
   • Autoria (meta)    : Estadão Conteúdo
 ```
+
+O portal retornou dois valores para `article:published_time`. O primeiro continha apenas a data de 25/11/2026. O segundo, `2026-11-16 06:29:00`, coincidia com a data e a hora exibidas ao leitor.
 
 ---
 
@@ -322,7 +322,7 @@ Os arquivos acima são **estáticos** (versionados e atualizados de propósito).
 - `comprovante-impressao.png` — print do modal em mídia de impressão;
 - `comprovante-pedido.pdf` — PDF gerado pela página (somente em execução headless).
 
-Para ver: `npm run report` → cenário `CT-E2E-CL-04` → seção **Attachments**. Cada execução gera anexos próprios, com data e hash — é a prova de que aquela rodada disparou `window.print()`.
+Para ver os anexos, execute `npm run report`, abra o cenário `CT-E2E-CL-04` e consulte **Attachments**. O contador de chamadas de `window.print()` registra o disparo da impressão, conforme a saída da seção 6.8.
 
 ---
 
@@ -369,5 +369,46 @@ Em `openOrderModal()` o badge recebe `className = 'status blocked'` de forma fix
 | **Defeito conhecido com `test.fixme`** | Mantém o pipeline verde e o achado versionado/rastreável; a alternativa (asserção do comportamento errado) congelaria o bug. |
 | **Cenário externo com valores de referência fixos** | O `CT-EXT-E2E-02` valida uma publicação já existente (`16/11/2026 às 06:29`, autoria `Estadão Conteúdo`): aqui os valores **devem** ser fixos, pois são exatamente o que não pode mudar (regressão editorial). Cada valor é conferido em duas fontes — o texto visível na página e a meta tag correspondente (`article:published_time` / `author`). |
 | **Banner de cookies de terceiro tratado como higiene, não como asserção** | O WP Cookie Consent aparece de forma intermitente; `dispensarAvisoDeCookies()` tenta dispensá-lo e, se houver camada residual, remove apenas esse overlay para evitar interceptação de cliques. Nenhum teste depende da existência do banner. |
+| **Busca no Diario de Pernambuco** | Em `pages/DiarioPage.ts`, o botão `Busca` abre o formulário. O teste preenche o campo `searchbox` e aciona o botão `Buscar` com `press('Enter')`, pois o ícone da lupa interceptava o clique do mouse. Os dois botões são localizados pelo nome acessível exato. |
+| **Data e autoria da matéria** | Dentro de `main > header`, o teste identifica a publicação por `time[datetime]` com texto iniciado por `Publicado:` e a assinatura pelo link `a[href^="/autor/"]`. Isso evita confundir a publicação com outras datas na página. |
 | **Resultado da busca aberto em nova aba** | Os resultados do Google Programmable Search usam `target="_blank"`; `abrirResultadoDaBusca()` captura o evento `page` do contexto e devolve um **novo `DiarioPage`** apontando para a aba da matéria, sem `promise` solta no spec. |
 | **Asserções somente nos specs** | Regra do POM puro: `pages/` só mapeia e age; `fixtures/` só prepara (falha rápido com `throw`); `tests/` julga. |
+
+---
+
+## 9. Relatórios e Evidências
+
+### 9.1 Geração dos arquivos
+
+O arquivo `playwright.config.ts` habilita os relatórios `list`, `html` e `json`. As opções `trace`, `screenshot` e `video` ficam em `'on'` para registrar tanto os testes aprovados quanto os que falham.
+
+| Onde consultar | Conteúdo |
+|---|---|
+| Terminal | Progresso, mensagens dos testes e resumo da execução. |
+| `playwright-report/index.html` | Relatório interativo. As subpastas `data/` e `trace/` contêm os anexos e o visualizador de traces. |
+| `test-results/results.json` | Resultado estruturado com duração, status e saída de cada teste. |
+| `test-results/<pasta-do-teste>/` | Trace do caso executado e, nos testes com navegador, capturas PNG e vídeos WebM. |
+
+Na execução de referência, os 3 casos de API usaram apenas requisições HTTP. Os 4 casos E2E executados geraram capturas e vídeos. O Diario abriu a matéria em outra aba e gerou dois vídeos. O caso ignorado não gerou anexos.
+
+### 9.2 Como consultar
+
+Na raiz do projeto, use `npm run report` para abrir o relatório local. Para consultar o ZIP recebido, extraia as duas pastas juntas. Com o Playwright instalado, abra o terminal na pasta que contém `playwright-report/` e `test-results/` e execute o comando abaixo.
+
+```bash
+npx playwright show-report playwright-report
+```
+
+Selecione um caso e abra **View Trace** para conferir as ações, a linha do tempo e as requisições de rede. Os vídeos, as capturas e o comprovante ficam nos anexos dos respectivos casos. Use `Ctrl+C` no terminal para encerrar o servidor local.
+
+### 9.3 Entrega e proteção dos dados
+
+O pacote `Equipe_ModuloX_Relatorios_6_SemTokens.zip` é entregue separadamente do repositório. Ele reúne as duas pastas da execução completa, com relatórios HTML e JSON, 7 traces, 5 vídeos, 4 capturas finais e o comprovante em PNG e PDF. O relatório HTML mantém cópias dos anexos para que os links funcionem.
+
+Para preparar uma nova entrega, siga estes passos.
+
+1. Execute a suíte completa com `npm test` e copie `playwright-report/` e `test-results/` para uma pasta de entrega antes de iniciar outra rodada.
+2. Revise a cópia antes de compartilhá-la. Traces e relatórios podem registrar tokens de autenticação, senhas, cookies e dados de pedidos. O pacote de referência teve os tokens removidos. Cada nova execução exige uma nova revisão, inclusive dos anexos do HTML.
+3. Compacte as duas pastas revisadas na raiz de um único ZIP. Extraia o pacote em outro diretório e confira o relatório e os anexos conforme a seção 9.2.
+
+O `.gitignore` já inclui `playwright-report/` e `test-results/`. Essas regras não cobrem ZIPs soltos na raiz do projeto. Guarde o ZIP fora do repositório e confira os arquivos selecionados com `git diff --cached --name-only` antes do commit.
