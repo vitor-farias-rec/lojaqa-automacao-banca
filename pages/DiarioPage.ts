@@ -38,16 +38,17 @@ export class DiarioPage {
 
     // Busca: botão do cabeçalho abre o formulário; os resultados são renderizados
     // pelo Google Programmable Search e usam as classes .gs-* (fallback documentado)
-    this.botaoAbrirBusca = this.page.getByRole('button', { name: 'Buscar no Portal' });
+    this.botaoAbrirBusca = this.page.getByRole('button', { name: 'Busca', exact: true });
     this.campoBusca = this.page.getByRole('searchbox');
-    this.botaoPesquisar = this.page.getByRole('button', { name: 'Pesquisar', exact: true }).first();
+    this.botaoPesquisar = this.page.getByRole('button', { name: 'Buscar', exact: true }).first();
     this.tituloBusca = this.page.getByRole('heading', { name: 'Busca no portal', level: 1 });
     this.resultadosDaBusca = this.page.locator('a.gs-title').filter({ visible: true });
 
-    // Matéria: h1 é a manchete; data, assinatura e corpo são marcados por classe
+    // A data e a assinatura ficam no cabeçalho da matéria.
     this.tituloMateria = this.page.getByRole('heading', { level: 1 }).first();
-    this.dataPublicacao = this.page.locator('.publicacaoNot').first();
-    this.assinaturaAutor = this.page.locator('.assinaturaNot');
+    const cabecalhoMateria = this.page.locator('main > header');
+    this.dataPublicacao = cabecalhoMateria.locator('time[datetime]').filter({ hasText: /^Publicado:/ });
+    this.assinaturaAutor = cabecalhoMateria.locator('a[href^="/autor/"]');
 
     // Contrato de metadados (Open Graph / SEO) usado para cruzar com o que a UI mostra
     this.metaPublicacao = this.page.locator('meta[property="article:published_time"]');
@@ -85,7 +86,7 @@ export class DiarioPage {
   async pesquisarPor(termo: string): Promise<void> {
     await this.abrirBusca();
     await this.campoBusca.fill(termo);
-    await this.botaoPesquisar.click();
+    await this.botaoPesquisar.press('Enter');
 
     await this.page.waitForURL(
       (url) =>
